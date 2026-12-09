@@ -43,3 +43,25 @@ ax.set_ylim(0, counts.max() * 1.12)
 plt.tight_layout()
 plt.savefig(fig_dir / "class_distribution.png", dpi=300)
 plt.close(fig)
+#heat map
+fig, ax = plt.subplots(figsize=(9, 7))
+corr = df.corr()
+im = ax.imshow(corr, cmap="coolwarm", vmin=-1, vmax=1)
+ax.set_xticks(range(len(corr.columns)))
+ax.set_yticks(range(len(corr.columns)))
+ax.set_xticklabels(corr.columns, rotation=45, ha="right", fontsize=8)
+ax.set_yticklabels(corr.columns, fontsize=8)
+for i in range(len(corr.columns)):
+    for j in range(len(corr.columns)):
+        ax.text(j, i, f"{corr.iloc[i, j]:.2f}", ha="center", va="center", fontsize=6)
+fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+ax.set_title("Feature Correlation Matrix")
+plt.tight_layout()
+plt.savefig(fig_dir / "correlation_heatmap.png", dpi=300)
+plt.close(fig)
+#3)Data training
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+# 5-fold Stratified Cross-Validation
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
